@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: #0b0908;
+    color: #f5f0eb;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: #0b0908;
+    color: #f5f0eb;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: rgba(200, 138, 75, 0.35);
+    color: #f5f0eb;
+  }
+}
+
+.grain-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.luxury-card {
+  background: linear-gradient(
+    180deg,
+    rgba(26, 22, 19, 0.92) 0%,
+    rgba(20, 17, 15, 0.96) 100%
+  );
+  border: 1px solid rgba(212, 163, 115, 0.16);
+  box-shadow: 0 24px 64px -32px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(224, 169, 109, 0.08);
+}
+
+.stitch-divider {
+  background-image: linear-gradient(
+    to right,
+    rgba(212, 163, 115, 0.28) 50%,
+    transparent 50%
+  );
+  background-size: 8px 1px;
+  background-repeat: repeat-x;
+  height: 1px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.marquee-track:hover .marquee-content {
+  animation-play-state: paused;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
