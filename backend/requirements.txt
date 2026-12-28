@@ -9,3 +9,5 @@ bcrypt
 PyJWT
 httpx
 pytest
+cloudinary
+python-multipart

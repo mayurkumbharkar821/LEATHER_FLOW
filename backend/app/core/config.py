@@ -18,9 +18,25 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440
     CORS_ORIGINS: str = "http://localhost:3000,http://127.0.0.1:3000"
 
+    CLOUDINARY_CLOUD_NAME: str = ""
+    CLOUDINARY_API_KEY: str = ""
+    CLOUDINARY_API_SECRET: str = ""
+    CLOUDINARY_URL: str = ""
+
     @property
     def cors_origins_list(self) -> list[str]:
         return [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]
+
+    @property
+    def cloudinary_configured(self) -> bool:
+        return bool(
+            (
+                self.CLOUDINARY_CLOUD_NAME
+                and self.CLOUDINARY_API_KEY
+                and self.CLOUDINARY_API_SECRET
+            )
+            or self.CLOUDINARY_URL
+        )
 
 
 settings = Settings()

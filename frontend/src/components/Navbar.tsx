@@ -10,10 +10,10 @@ import { useAuth } from "@/context/AuthContext";
 import { LeatherFlowMark } from "./LeatherFlowMark";
 
 const NAV_LINKS = [
-  { label: "Catalog", href: "/#catalog" },
+  { label: "Catalog", href: "/catalog" },
   { label: "Bulk Pricing", href: "/#capabilities" },
   { label: "Customs Estimator", href: "/#quote-preview" },
-  { label: "Seller Studio", href: "/#capabilities" },
+  { label: "Seller Studio", href: "/seller/products" },
 ];
 
 export default function Navbar() {

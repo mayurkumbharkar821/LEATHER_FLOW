@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowRight,
@@ -131,12 +132,12 @@ export default function HeroSection() {
               <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
             </a>
 
-            <a
-              href="#catalog"
+            <Link
+              href="/catalog"
               className="inline-flex items-center justify-center gap-2 rounded-full border border-stitched bg-charcoal/70 px-7 py-3.5 text-[14.5px] font-medium text-bone transition-all duration-300 hover:border-stitched-strong hover:bg-charcoal-elevated"
             >
-              Explore Categories
-            </a>
+              Explore Catalog
+            </Link>
           </motion.div>
 
           <motion.div

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Briefcase } from "lucide-react";
 import {
@@ -21,6 +22,14 @@ function CategoryCard({
 }) {
   const { currency } = useCurrency();
   const [imgFailed, setImgFailed] = useState(false);
+
+  const categoryMap: Record<string, string> = {
+    bags: "bag",
+    jackets: "jacket",
+    wallets: "wallet",
+    belts: "belt",
+  };
+  const queryCategory = categoryMap[item.id] ?? item.id;
 
   return (
     <motion.article
@@ -96,13 +105,13 @@ function CategoryCard({
               </span>
             </p>
           </div>
-          <a
-            href="#quote-preview"
+          <Link
+            href={`/catalog?category=${queryCategory}`}
             className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-stitched bg-obsidian/75 text-bone transition-all duration-300 group-hover:border-cognac-light group-hover:bg-cognac-light group-hover:text-obsidian"
-            aria-label={`Request quote for ${item.title}`}
+            aria-label={`Browse ${item.title} in catalog`}
           >
             <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </a>
+          </Link>
         </div>
       </div>
     </motion.article>
@@ -131,13 +140,13 @@ export default function CategoryShowcase() {
               Four core silhouettes, customs-coded for rapid dispatch.
             </h2>
           </div>
-          <a
-            href="#quote-preview"
+          <Link
+            href="/catalog"
             className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[11.5px] uppercase tracking-[0.14em] text-cognac-light transition-colors hover:text-bone"
           >
-            Request Spec Sheet
+            View Full Catalog
             <ArrowUpRight className="h-4 w-4" />
-          </a>
+          </Link>
         </motion.div>
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4 lg:gap-6">

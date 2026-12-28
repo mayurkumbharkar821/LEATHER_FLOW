@@ -18,7 +18,10 @@ export async function apiFetch<T>(
   const { token, headers, ...rest } = options;
   const mergedHeaders = new Headers(headers);
 
-  if (!mergedHeaders.has("Content-Type") && rest.body) {
+  const isFormData =
+    typeof FormData !== "undefined" && rest.body instanceof FormData;
+
+  if (!isFormData && !mergedHeaders.has("Content-Type") && rest.body) {
     mergedHeaders.set("Content-Type", "application/json");
   }
   if (token) {
@@ -88,4 +91,93 @@ export interface RegisterPayload {
   company_name?: string | null;
   country_code: string;
   preferred_currency: string;
+}
+
+export interface ExchangeRateItem {
+  currency_code: string;
+  rate_to_usd: string;
+  updated_at: string;
+}
+
+export type ProductCategory =
+  | "bag"
+  | "wallet"
+  | "jacket"
+  | "belt"
+  | "accessory";
+
+export interface PricingTier {
+  id: string;
+  product_id: string;
+  tier_label: string;
+  min_qty: number;
+  max_qty: number | null;
+  unit_price_usd: string;
+  unit_price_converted?: string | null;
+}
+
+export interface PricingTierInput {
+  tier_label: string;
+  min_qty: number;
+  max_qty: number | null;
+  unit_price_usd: number;
+}
+
+export interface Product {
+  id: string;
+  seller_id: string;
+  seller_company_name: string | null;
+  seller_name: string | null;
+  seller_country: string | null;
+  sku: string;
+  name: string;
+  description: string | null;
+  category: ProductCategory;
+  hs_code: string;
+  weight_kg: string;
+  moq: number;
+  base_price_usd: string;
+  lowest_tier_price_usd: string | null;
+  currency_code: string;
+  fx_rate: string;
+  base_price_converted: string | null;
+  lowest_tier_price_converted: string | null;
+  stock_qty: number;
+  image_url: string | null;
+  vision_predicted_category: string | null;
+  vision_quality_passed: boolean | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+  pricing_tiers: PricingTier[];
+}
+
+export interface ProductWritePayload {
+  sku: string;
+  name: string;
+  description?: string | null;
+  category: ProductCategory;
+  hs_code: string;
+  weight_kg: number;
+  moq: number;
+  base_price_usd: number;
+  stock_qty: number;
+  image_url?: string | null;
+  pricing_tiers: PricingTierInput[];
+}
+
+export interface PriceQuote {
+  product_id: string;
+  quantity: number;
+  moq: number;
+  meets_moq: boolean;
+  order_type: "B2C" | "B2B";
+  applied_tier_label: string;
+  unit_price_usd: string;
+  subtotal_usd: string;
+  currency_code: string;
+  fx_rate: string;
+  unit_price_converted: string;
+  subtotal_converted: string;
+  savings_percent_vs_base: string;
 }
