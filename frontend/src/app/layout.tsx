@@ -6,6 +6,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { CurrencyProvider } from "@/components/CurrencyContext";
+import { AuthProvider } from "@/context/AuthContext";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -52,7 +53,9 @@ export default function RootLayout({
     >
       <body className="min-h-screen bg-obsidian font-sans text-bone antialiased overflow-x-clip">
         <div className="grain-overlay" aria-hidden="true" />
-        <CurrencyProvider>{children}</CurrencyProvider>
+        <AuthProvider>
+          <CurrencyProvider>{children}</CurrencyProvider>
+        </AuthProvider>
       </body>
     </html>
   );

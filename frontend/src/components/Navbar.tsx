@@ -1,21 +1,24 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Globe2, ArrowUpRight } from "lucide-react";
+import { Menu, X, Globe2, ArrowUpRight, LogOut } from "lucide-react";
 import { CURRENCIES, CurrencyCode } from "@/lib/tradeData";
 import { useCurrency } from "./CurrencyContext";
+import { useAuth } from "@/context/AuthContext";
 import { LeatherFlowMark } from "./LeatherFlowMark";
 
 const NAV_LINKS = [
-  { label: "Catalog", href: "#catalog" },
-  { label: "Bulk Pricing", href: "#capabilities" },
-  { label: "Customs Estimator", href: "#quote-preview" },
-  { label: "Seller Studio", href: "#capabilities" },
+  { label: "Catalog", href: "/#catalog" },
+  { label: "Bulk Pricing", href: "/#capabilities" },
+  { label: "Customs Estimator", href: "/#quote-preview" },
+  { label: "Seller Studio", href: "/#capabilities" },
 ];
 
 export default function Navbar() {
   const { currency, setCurrency } = useCurrency();
+  const { user, logout, loading } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -41,6 +44,13 @@ export default function Navbar() {
     };
   }, [mobileOpen]);
 
+  const roleBadgeClass =
+    user?.role === "seller"
+      ? "border-cognac-light/50 bg-cognac/20 text-cognac-light"
+      : user?.role === "admin"
+      ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-300"
+      : "border-stitched bg-charcoal-elevated text-bone";
+
   return (
     <>
       <header
@@ -51,8 +61,8 @@ export default function Navbar() {
         }`}
       >
         <div className="mx-auto flex h-[72px] w-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
-          <a
-            href="#top"
+          <Link
+            href="/"
             className="flex shrink-0 items-center gap-2.5 group focus:outline-none"
             aria-label="LeatherFlow Home"
           >
@@ -65,20 +75,20 @@ export default function Navbar() {
                 Global Export
               </span>
             </div>
-          </a>
+          </Link>
 
           <nav
             className="hidden xl:flex items-center gap-7"
             aria-label="Primary Navigation"
           >
             {NAV_LINKS.map((link) => (
-              <a
+              <Link
                 key={link.label}
                 href={link.href}
                 className="relative text-[13.5px] font-medium tracking-[0.01em] text-sand transition-colors duration-200 hover:text-bone after:absolute after:-bottom-1 after:left-0 after:h-[1px] after:w-0 after:bg-cognac-light after:transition-all after:duration-300 hover:after:w-full"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
           </nav>
 
@@ -107,7 +117,11 @@ export default function Navbar() {
                     {active && (
                       <motion.span
                         layoutId="nav-currency-pill"
-                        transition={{ type: "spring", stiffness: 460, damping: 34 }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 460,
+                          damping: 34,
+                        }}
                         className="absolute inset-0 rounded-full bg-gradient-to-r from-cognac-light to-cognac"
                       />
                     )}
@@ -117,19 +131,47 @@ export default function Navbar() {
               })}
             </div>
 
-            <a
-              href="#quote-preview"
-              className="rounded-full border border-stitched px-4 py-2 text-[13px] font-medium text-bone transition-all duration-200 hover:border-stitched-strong hover:bg-charcoal-soft"
-            >
-              Buyer Portal
-            </a>
-            <a
-              href="#capabilities"
-              className="group inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-cognac-light to-cognac px-4 py-2 text-[13px] font-semibold text-obsidian shadow-[0_0_24px_-8px_rgba(224,169,109,0.75)] transition-all duration-200 hover:brightness-110"
-            >
-              Sell on Export
-              <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </a>
+            {!loading && user ? (
+              <motion.div
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="flex items-center gap-2.5 rounded-full border border-stitched bg-charcoal/90 py-1.5 pl-3.5 pr-1.5"
+              >
+                <span className="max-w-[130px] truncate text-[13px] font-medium text-bone">
+                  {user.full_name}
+                </span>
+                <span
+                  className={`rounded-full border px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.1em] ${roleBadgeClass}`}
+                >
+                  {user.role}
+                </span>
+                <button
+                  type="button"
+                  onClick={logout}
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-stitched text-sand transition-colors hover:border-stitched-strong hover:text-bone"
+                  aria-label="Log out"
+                  title="Log out"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                </button>
+              </motion.div>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="rounded-full border border-stitched px-4 py-2 text-[13px] font-medium text-bone transition-all duration-200 hover:border-stitched-strong hover:bg-charcoal-soft"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  href="/register"
+                  className="group inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-cognac-light to-cognac px-4 py-2 text-[13px] font-semibold text-obsidian shadow-[0_0_24px_-8px_rgba(224,169,109,0.75)] transition-all duration-200 hover:brightness-110"
+                >
+                  Get Started
+                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </Link>
+              </>
+            )}
           </div>
 
           <div className="flex lg:hidden items-center gap-2">
@@ -190,20 +232,26 @@ export default function Navbar() {
                 </button>
               </div>
 
-              <nav className="flex flex-col gap-1 py-6" aria-label="Mobile Navigation">
+              <nav
+                className="flex flex-col gap-1 py-6"
+                aria-label="Mobile Navigation"
+              >
                 {NAV_LINKS.map((link, idx) => (
-                  <motion.a
+                  <motion.div
                     key={link.label}
-                    href={link.href}
                     initial={{ opacity: 0, x: 14 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.05 + idx * 0.04, duration: 0.28 }}
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center justify-between rounded-xl px-3 py-3 text-[15px] font-medium text-bone transition-colors hover:bg-charcoal-elevated hover:text-cognac-light"
                   >
-                    <span>{link.label}</span>
-                    <ArrowUpRight className="h-4 w-4 text-sand-dim" />
-                  </motion.a>
+                    <Link
+                      href={link.href}
+                      onClick={() => setMobileOpen(false)}
+                      className="flex items-center justify-between rounded-xl px-3 py-3 text-[15px] font-medium text-bone transition-colors hover:bg-charcoal-elevated hover:text-cognac-light"
+                    >
+                      <span>{link.label}</span>
+                      <ArrowUpRight className="h-4 w-4 text-sand-dim" />
+                    </Link>
+                  </motion.div>
                 ))}
               </nav>
 
@@ -236,21 +284,54 @@ export default function Navbar() {
               </div>
 
               <div className="mt-auto flex flex-col gap-3 pt-4 border-t border-stitched">
-                <a
-                  href="#quote-preview"
-                  onClick={() => setMobileOpen(false)}
-                  className="inline-flex w-full items-center justify-center rounded-full border border-stitched px-4 py-3 text-[14px] font-medium text-bone transition-colors hover:border-stitched-strong hover:bg-charcoal-elevated"
-                >
-                  Buyer Portal
-                </a>
-                <a
-                  href="#capabilities"
-                  onClick={() => setMobileOpen(false)}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cognac-light to-cognac px-4 py-3 text-[14px] font-semibold text-obsidian shadow-[0_0_24px_-8px_rgba(224,169,109,0.75)]"
-                >
-                  Sell on Export
-                  <ArrowUpRight className="h-4 w-4" />
-                </a>
+                {!loading && user ? (
+                  <>
+                    <div className="flex items-center justify-between rounded-xl border border-stitched bg-obsidian/70 px-3.5 py-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-[14px] font-semibold text-bone">
+                          {user.full_name}
+                        </p>
+                        <p className="truncate text-[11.5px] text-sand-dim">
+                          {user.email}
+                        </p>
+                      </div>
+                      <span
+                        className={`ml-2 shrink-0 rounded-full border px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.1em] ${roleBadgeClass}`}
+                      >
+                        {user.role}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        logout();
+                        setMobileOpen(false);
+                      }}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-stitched px-4 py-3 text-[14px] font-medium text-bone transition-colors hover:border-stitched-strong hover:bg-charcoal-elevated"
+                    >
+                      <LogOut className="h-4 w-4 text-cognac-light" />
+                      Log Out
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      href="/login"
+                      onClick={() => setMobileOpen(false)}
+                      className="inline-flex w-full items-center justify-center rounded-full border border-stitched px-4 py-3 text-[14px] font-medium text-bone transition-colors hover:border-stitched-strong hover:bg-charcoal-elevated"
+                    >
+                      Sign In
+                    </Link>
+                    <Link
+                      href="/register"
+                      onClick={() => setMobileOpen(false)}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cognac-light to-cognac px-4 py-3 text-[14px] font-semibold text-obsidian shadow-[0_0_24px_-8px_rgba(224,169,109,0.75)]"
+                    >
+                      Get Started
+                      <ArrowUpRight className="h-4 w-4" />
+                    </Link>
+                  </>
+                )}
               </div>
             </motion.aside>
           </>
