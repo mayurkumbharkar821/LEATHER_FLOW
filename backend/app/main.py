@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.database import get_db
 from app.routers import auth as auth_router
+from app.routers import orders as orders_router
 from app.routers import products as products_router
 
 app = FastAPI(
@@ -24,6 +25,7 @@ app.add_middleware(
 
 app.include_router(auth_router.router)
 app.include_router(products_router.router)
+app.include_router(orders_router.router)
 
 
 @app.get("/health", tags=["Health"])

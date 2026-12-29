@@ -3,22 +3,31 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Globe2, ArrowUpRight, LogOut } from "lucide-react";
+import {
+  Menu,
+  X,
+  Globe2,
+  ArrowUpRight,
+  LogOut,
+  ShoppingBag,
+} from "lucide-react";
 import { CURRENCIES, CurrencyCode } from "@/lib/tradeData";
 import { useCurrency } from "./CurrencyContext";
 import { useAuth } from "@/context/AuthContext";
+import { useCart } from "@/context/CartContext";
 import { LeatherFlowMark } from "./LeatherFlowMark";
 
 const NAV_LINKS = [
   { label: "Catalog", href: "/catalog" },
-  { label: "Bulk Pricing", href: "/#capabilities" },
-  { label: "Customs Estimator", href: "/#quote-preview" },
+  { label: "Orders", href: "/orders" },
   { label: "Seller Studio", href: "/seller/products" },
+  { label: "Fulfillment", href: "/seller/orders" },
 ];
 
 export default function Navbar() {
   const { currency, setCurrency } = useCurrency();
   const { user, logout, loading } = useAuth();
+  const { itemCount, openCart } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -78,7 +87,7 @@ export default function Navbar() {
           </Link>
 
           <nav
-            className="hidden xl:flex items-center gap-7"
+            className="hidden xl:flex items-center gap-6"
             aria-label="Primary Navigation"
           >
             {NAV_LINKS.map((link) => (
@@ -92,7 +101,7 @@ export default function Navbar() {
             ))}
           </nav>
 
-          <div className="hidden lg:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-2.5">
             <div
               className="flex items-center rounded-full border border-stitched bg-charcoal/90 p-1"
               role="group"
@@ -109,7 +118,7 @@ export default function Navbar() {
                     key={c.code}
                     type="button"
                     onClick={() => setCurrency(c.code as CurrencyCode)}
-                    className={`relative rounded-full px-2.5 py-1 font-mono text-[11px] font-medium transition-colors duration-200 ${
+                    className={`relative rounded-full px-2 py-1 font-mono text-[10.5px] font-medium transition-colors duration-200 ${
                       active ? "text-obsidian" : "text-sand hover:text-bone"
                     }`}
                     aria-pressed={active}
@@ -131,13 +140,36 @@ export default function Navbar() {
               })}
             </div>
 
+            {/* Live Cart Button */}
+            <button
+              type="button"
+              onClick={openCart}
+              aria-label="Open export cart"
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-stitched bg-charcoal/90 text-bone transition-colors hover:border-stitched-strong hover:text-cognac-light"
+            >
+              <ShoppingBag className="h-4 w-4" />
+              <AnimatePresence>
+                {itemCount > 0 && (
+                  <motion.span
+                    key="cart-badge-desktop"
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    exit={{ scale: 0 }}
+                    className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-cognac-light px-1 font-mono text-[9.5px] font-bold text-obsidian"
+                  >
+                    {itemCount}
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </button>
+
             {!loading && user ? (
               <motion.div
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="flex items-center gap-2.5 rounded-full border border-stitched bg-charcoal/90 py-1.5 pl-3.5 pr-1.5"
+                className="flex items-center gap-2 rounded-full border border-stitched bg-charcoal/90 py-1.5 pl-3 pr-1.5"
               >
-                <span className="max-w-[130px] truncate text-[13px] font-medium text-bone">
+                <span className="max-w-[115px] truncate text-[12.5px] font-medium text-bone">
                   {user.full_name}
                 </span>
                 <span
@@ -159,13 +191,13 @@ export default function Navbar() {
               <>
                 <Link
                   href="/login"
-                  className="rounded-full border border-stitched px-4 py-2 text-[13px] font-medium text-bone transition-all duration-200 hover:border-stitched-strong hover:bg-charcoal-soft"
+                  className="rounded-full border border-stitched px-3.5 py-2 text-[12.5px] font-medium text-bone transition-all duration-200 hover:border-stitched-strong hover:bg-charcoal-soft"
                 >
                   Sign In
                 </Link>
                 <Link
                   href="/register"
-                  className="group inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-cognac-light to-cognac px-4 py-2 text-[13px] font-semibold text-obsidian shadow-[0_0_24px_-8px_rgba(224,169,109,0.75)] transition-all duration-200 hover:brightness-110"
+                  className="group inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-cognac-light to-cognac px-3.5 py-2 text-[12.5px] font-semibold text-obsidian shadow-[0_0_24px_-8px_rgba(224,169,109,0.75)] transition-all duration-200 hover:brightness-110"
                 >
                   Get Started
                   <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -175,9 +207,22 @@ export default function Navbar() {
           </div>
 
           <div className="flex lg:hidden items-center gap-2">
-            <span className="rounded-full border border-stitched bg-charcoal/90 px-2.5 py-1 font-mono text-[11px] text-cognac-light">
+            <span className="rounded-full border border-stitched bg-charcoal/90 px-2.5 py-1 font-mono text-[10.5px] text-cognac-light">
               {currency}
             </span>
+            <button
+              type="button"
+              onClick={openCart}
+              aria-label="Open export cart"
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-stitched bg-charcoal text-bone"
+            >
+              <ShoppingBag className="h-4 w-4" />
+              {itemCount > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-cognac-light px-1 font-mono text-[9.5px] font-bold text-obsidian">
+                  {itemCount}
+                </span>
+              )}
+            </button>
             <button
               type="button"
               onClick={() => setMobileOpen(true)}

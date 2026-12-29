@@ -11,11 +11,13 @@ import {
   Package,
   SlidersHorizontal,
   AlertCircle,
+  ShoppingBag,
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { apiFetch, Product } from "@/lib/api";
 import { useCurrency } from "@/context/CurrencyContext";
+import { useCart } from "@/context/CartContext";
 
 const LUXURY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -42,6 +44,7 @@ function ProductGridCard({
   index: number;
 }) {
   const { currency, formatLocal } = useCurrency();
+  const { addItem } = useCart();
   const [imgFailed, setImgFailed] = useState(false);
 
   const wholesalePrice =
@@ -130,13 +133,25 @@ function ProductGridCard({
                 Retail {formatLocal(retailPrice, currency, 2)}
               </p>
             </div>
-            <Link
-              href={`/catalog/${product.id}`}
-              aria-label={`View pricing tiers for ${product.name}`}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-stitched bg-obsidian/80 text-bone transition-all duration-300 group-hover:border-cognac-light group-hover:bg-cognac-light group-hover:text-obsidian"
-            >
-              <ArrowUpRight className="h-4 w-4" />
-            </Link>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => addItem(product, product.moq >= 1 ? product.moq : 1, true)}
+                aria-label={`Add ${product.name} to export cart`}
+                title={`Add MOQ (${product.moq}) to Export Cart`}
+                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-stitched bg-obsidian/80 px-3 text-[11.5px] font-medium text-cognac-light transition-all duration-300 hover:border-cognac-light hover:bg-cognac-light hover:text-obsidian"
+              >
+                <ShoppingBag className="h-3.5 w-3.5" />
+                <span>Add</span>
+              </button>
+              <Link
+                href={`/catalog/${product.id}`}
+                aria-label={`View pricing tiers for ${product.name}`}
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-stitched bg-obsidian/80 text-bone transition-all duration-300 group-hover:border-cognac-light group-hover:bg-cognac-light group-hover:text-obsidian"
+              >
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
         </div>
       </div>

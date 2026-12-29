@@ -16,11 +16,13 @@ import {
   AlertCircle,
   Loader2,
   CheckCircle2,
+  ShoppingBag,
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { apiFetch, PriceQuote, Product } from "@/lib/api";
 import { useCurrency } from "@/context/CurrencyContext";
+import { useCart } from "@/context/CartContext";
 
 const LUXURY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const QUICK_QTYS = [1, 10, 25, 50, 100];
@@ -29,6 +31,7 @@ export default function ProductDetailPage() {
   const params = useParams<{ id: string }>();
   const productId = params?.id;
   const { currency, formatLocal } = useCurrency();
+  const { addItem } = useCart();
 
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -400,6 +403,15 @@ export default function ProductDetailPage() {
                           FX {Number(quote.fx_rate).toFixed(4)}
                         </span>
                       </div>
+
+                      <button
+                        type="button"
+                        onClick={() => addItem(product, qty, true)}
+                        className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cognac-light via-cognac to-cognac-muted px-6 py-3.5 text-[14px] font-semibold text-obsidian shadow-[0_12px_32px_-12px_rgba(224,169,109,0.75)] transition-all hover:brightness-105"
+                      >
+                        <ShoppingBag className="h-4 w-4" />
+                        Add {qty} {qty === 1 ? "Unit" : "Units"} to Export Cart
+                      </button>
                     </div>
                   )}
 

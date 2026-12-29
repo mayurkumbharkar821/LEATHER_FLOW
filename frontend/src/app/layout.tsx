@@ -7,6 +7,8 @@ import {
 import "./globals.css";
 import { CurrencyProvider } from "@/context/CurrencyContext";
 import { AuthProvider } from "@/context/AuthContext";
+import { CartProvider } from "@/context/CartContext";
+import CartDrawer from "@/components/CartDrawer";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -54,7 +56,12 @@ export default function RootLayout({
       <body className="min-h-screen bg-obsidian font-sans text-bone antialiased overflow-x-clip">
         <div className="grain-overlay" aria-hidden="true" />
         <AuthProvider>
-          <CurrencyProvider>{children}</CurrencyProvider>
+          <CurrencyProvider>
+            <CartProvider>
+              {children}
+              <CartDrawer />
+            </CartProvider>
+          </CurrencyProvider>
         </AuthProvider>
       </body>
     </html>

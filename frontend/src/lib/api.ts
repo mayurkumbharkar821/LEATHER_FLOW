@@ -181,3 +181,101 @@ export interface PriceQuote {
   subtotal_converted: string;
   savings_percent_vs_base: string;
 }
+
+export type OrderStatus =
+  | "pending"
+  | "paid"
+  | "processing"
+  | "shipped"
+  | "delivered"
+  | "cancelled";
+
+export type CustomsStatus =
+  | "awaiting_clearance"
+  | "in_customs"
+  | "cleared"
+  | "held";
+
+export interface OrderPreviewItem {
+  product_id: string;
+  sku: string;
+  name: string;
+  hs_code: string;
+  image_url: string | null;
+  quantity: number;
+  unit_weight_kg: string;
+  line_weight_kg: string;
+  stock_qty: number;
+  in_stock: boolean;
+  applied_tier_label: string;
+  unit_price_usd: string;
+  line_total_usd: string;
+  unit_price_buyer_currency: string;
+  line_total_buyer_currency: string;
+}
+
+export interface OrderPreview {
+  order_type: "B2C" | "B2B";
+  destination_country: string;
+  currency_code: string;
+  applied_fx_rate: string;
+  total_quantity: number;
+  total_weight_kg: string;
+  subtotal_usd: string;
+  estimated_freight_usd: string;
+  estimated_duty_usd: string;
+  total_landed_cost_usd: string;
+  subtotal_buyer_currency: string;
+  estimated_freight_buyer_currency: string;
+  estimated_duty_buyer_currency: string;
+  total_buyer_currency: string;
+  estimation_source: string;
+  items: OrderPreviewItem[];
+}
+
+export interface OrderItemRecord {
+  id: string;
+  order_id: string;
+  product_id: string;
+  product_sku: string | null;
+  product_name: string | null;
+  product_hs_code: string | null;
+  product_image_url: string | null;
+  seller_id: string | null;
+  quantity: number;
+  unit_price_usd: string;
+  line_total_usd: string;
+}
+
+export interface ShipmentRecord {
+  id: string;
+  order_id: string;
+  carrier: string;
+  tracking_number: string | null;
+  total_weight_kg: string;
+  customs_status: CustomsStatus;
+  shipped_at: string | null;
+  delivered_at: string | null;
+  created_at: string;
+}
+
+export interface OrderRecord {
+  id: string;
+  buyer_id: string;
+  buyer_name: string | null;
+  buyer_email: string | null;
+  buyer_company_name: string | null;
+  order_type: "B2C" | "B2B";
+  destination_country: string;
+  currency_code: string;
+  applied_fx_rate: string;
+  subtotal_usd: string;
+  estimated_freight_usd: string;
+  estimated_duty_usd: string;
+  total_landed_cost_usd: string;
+  total_buyer_currency: string;
+  status: OrderStatus;
+  created_at: string;
+  items: OrderItemRecord[];
+  shipments: ShipmentRecord[];
+}
