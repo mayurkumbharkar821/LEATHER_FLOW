@@ -12,12 +12,19 @@ import {
   Clock,
   ShieldAlert,
   Briefcase,
+  FileDown,
+  Loader2,
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useAuth } from "@/context/AuthContext";
 import { useCurrency } from "@/context/CurrencyContext";
-import { apiFetch, CustomsStatus, OrderRecord } from "@/lib/api";
+import {
+  apiFetch,
+  CustomsStatus,
+  downloadCommercialInvoicePdf,
+  OrderRecord,
+} from "@/lib/api";
 
 const CUSTOMS_STEPS: { id: CustomsStatus; label: string }[] = [
   { id: "awaiting_clearance", label: "Awaiting Clearance" },
@@ -80,6 +87,24 @@ export default function BuyerOrdersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+
+  const handleDownloadInvoice = async (orderId: string) => {
+    if (!token) return;
+    setDownloadingId(orderId);
+    setError(null);
+    try {
+      await downloadCommercialInvoicePdf(orderId, token);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to download commercial invoice PDF."
+      );
+    } finally {
+      setDownloadingId(null);
+    }
+  };
 
   useEffect(() => {
     if (authLoading) return;
@@ -369,6 +394,22 @@ export default function BuyerOrdersPage() {
                                       {order.currency_code}
                                     </p>
                                   </div>
+                                </div>
+
+                                <div className="flex justify-end">
+                                  <button
+                                    type="button"
+                                    disabled={downloadingId === order.id}
+                                    onClick={() => handleDownloadInvoice(order.id)}
+                                    className="inline-flex items-center gap-2 rounded-full border border-stitched-strong bg-charcoal-elevated px-4 py-2 text-[12.5px] font-medium text-cognac-light transition-colors hover:bg-cognac/20 disabled:opacity-60"
+                                  >
+                                    {downloadingId === order.id ? (
+                                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                    ) : (
+                                      <FileDown className="h-3.5 w-3.5" />
+                                    )}
+                                    Download Commercial Invoice PDF
+                                  </button>
                                 </div>
                               </div>
                             </motion.div>

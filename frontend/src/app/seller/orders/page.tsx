@@ -10,6 +10,7 @@ import {
   AlertCircle,
   Loader2,
   Package,
+  FileDown,
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -19,6 +20,7 @@ import {
   apiFetch,
   ApiError,
   CustomsStatus,
+  downloadCommercialInvoicePdf,
   OrderRecord,
   OrderStatus,
 } from "@/lib/api";
@@ -66,7 +68,22 @@ function SellerOrderCard({
   );
   const [savingStatus, setSavingStatus] = useState(false);
   const [savingShip, setSavingShip] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [rowError, setRowError] = useState<string | null>(null);
+
+  const handleInvoicePdf = async () => {
+    setRowError(null);
+    setDownloadingPdf(true);
+    try {
+      await downloadCommercialInvoicePdf(order.id, token);
+    } catch (err) {
+      setRowError(
+        err instanceof Error ? err.message : "Could not generate invoice PDF."
+      );
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
 
   const handleStatusSave = async () => {
     setRowError(null);
@@ -163,15 +180,30 @@ function SellerOrderCard({
       </div>
 
       {/* Items preview */}
-      <div className="mt-4 flex flex-wrap gap-2">
-        {order.items.map((item) => (
-          <span
-            key={item.id}
-            className="rounded-lg border border-stitched bg-obsidian/70 px-2.5 py-1 font-mono text-[11px] text-sand"
-          >
-            {item.product_sku} × {item.quantity}
-          </span>
-        ))}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-2">
+          {order.items.map((item) => (
+            <span
+              key={item.id}
+              className="rounded-lg border border-stitched bg-obsidian/70 px-2.5 py-1 font-mono text-[11px] text-sand"
+            >
+              {item.product_sku} × {item.quantity}
+            </span>
+          ))}
+        </div>
+        <button
+          type="button"
+          disabled={downloadingPdf}
+          onClick={handleInvoicePdf}
+          className="inline-flex items-center gap-1.5 rounded-full border border-stitched-strong bg-obsidian/80 px-3.5 py-1.5 font-mono text-[11px] text-cognac-light transition-colors hover:bg-cognac/20 disabled:opacity-60"
+        >
+          {downloadingPdf ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <FileDown className="h-3.5 w-3.5" />
+          )}
+          Invoice PDF
+        </button>
       </div>
 
       {rowError && (

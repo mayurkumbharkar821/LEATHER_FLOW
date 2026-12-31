@@ -4,12 +4,13 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { BarChart3, Package, Truck } from "lucide-react";
+import { BarChart3, Package, TrendingUp, Truck } from "lucide-react";
 
 const TABS = [
   { label: "Catalog", href: "/seller/products", icon: Package },
   { label: "Incoming Orders", href: "/seller/orders", icon: Truck },
   { label: "Export Analytics", href: "/seller/analytics", icon: BarChart3 },
+  { label: "Demand & Restock", href: "/seller/forecast", icon: TrendingUp },
 ];
 
 export default function SellerStudioTabs() {

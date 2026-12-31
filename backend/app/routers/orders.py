@@ -1,6 +1,8 @@
+from io import BytesIO
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import StreamingResponse
 from sqlalchemy import desc, select
 from sqlalchemy.orm import Session, joinedload
 
@@ -16,6 +18,7 @@ from app.schemas.order import (
     OrderStatusUpdateRequest,
     ShipmentUpdateRequest,
 )
+from app.services.invoice_pdf import build_commercial_invoice_pdf
 from app.services.orders import (
     create_atomic_order,
     preview_order,
@@ -89,6 +92,53 @@ def list_seller_incoming_orders(
 
     orders = query.order_by(desc(Order.created_at)).all()
     return [serialize_order(o) for o in orders]
+
+
+@router.get("/{order_id}/invoice.pdf")
+def download_order_invoice_pdf(
+    order_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> StreamingResponse:
+    order = (
+        db.query(Order)
+        .options(
+            joinedload(Order.items)
+            .joinedload(OrderItem.product)
+            .joinedload(Product.seller),
+            joinedload(Order.shipments),
+            joinedload(Order.buyer),
+        )
+        .filter(Order.id == order_id)
+        .first()
+    )
+    if order is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Order not found.",
+        )
+
+    is_buyer = order.buyer_id == current_user.id
+    is_admin = current_user.role == "admin"
+    is_seller_in_order = any(
+        oi.product and oi.product.seller_id == current_user.id for oi in order.items
+    )
+
+    if not (is_buyer or is_admin or is_seller_in_order):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You are not authorized to download this invoice.",
+        )
+
+    pdf_bytes = build_commercial_invoice_pdf(order)
+    short_id = str(order.id)[:8].upper()
+    return StreamingResponse(
+        BytesIO(pdf_bytes),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="LeatherFlow_Invoice_{short_id}.pdf"'
+        },
+    )
 
 
 @router.get("/{order_id}", response_model=OrderResponse)

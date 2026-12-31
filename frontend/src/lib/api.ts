@@ -349,3 +349,71 @@ export interface AnalyticsDashboard {
   customs_funnel: CustomsFunnelItem[];
   carrier_performance: CarrierPerformanceItem[];
 }
+
+export type UrgencyLevel = "critical" | "warning" | "healthy";
+export type TrendDirection = "rising" | "steady" | "cooling";
+
+export interface WeeklyDemandPoint {
+  week_label: string;
+  week_start: string;
+  actual_units: number | null;
+  forecast_units: number | null;
+}
+
+export interface SkuRestockItem {
+  product_id: string;
+  sku: string;
+  name: string;
+  category: string;
+  hs_code: string;
+  current_stock: number;
+  sold_last_30d: number;
+  daily_velocity: number;
+  forecast_30d_units: number;
+  days_of_stock_left: number | null;
+  recommended_restock_qty: number;
+  urgency_level: UrgencyLevel;
+  projected_30d_revenue_usd: number;
+  trend_direction: TrendDirection;
+}
+
+export interface RestockDashboard {
+  critical_count: number;
+  warning_count: number;
+  healthy_count: number;
+  total_recommended_units: number;
+  projected_30d_revenue_usd: number;
+  items: SkuRestockItem[];
+}
+
+export interface ProductForecastDetail {
+  product_id: string;
+  sku: string;
+  name: string;
+  series: WeeklyDemandPoint[];
+}
+
+export async function downloadCommercialInvoicePdf(
+  orderId: string,
+  token: string
+): Promise<void> {
+  const resp = await fetch(`${API_BASE_URL}/api/orders/${orderId}/invoice.pdf`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!resp.ok) {
+    throw new ApiError(
+      `Failed to generate invoice PDF (status ${resp.status}).`,
+      resp.status
+    );
+  }
+  const blob = await resp.blob();
+  const url = window.URL.createObjectURL(blob);
+  const shortId = orderId.slice(0, 8).toUpperCase();
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `LeatherFlow_Invoice_${shortId}.pdf`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.URL.revokeObjectURL(url);
+}
