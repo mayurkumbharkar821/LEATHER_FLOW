@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SellerStudioTabs from "@/components/SellerStudioTabs";
 import { useAuth } from "@/context/AuthContext";
 import {
   apiFetch,
@@ -367,6 +368,7 @@ export default function SellerProductsPage() {
             </div>
           ) : (
             <>
+              <SellerStudioTabs />
               <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-cognac-light">

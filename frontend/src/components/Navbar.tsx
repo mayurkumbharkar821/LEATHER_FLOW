@@ -21,7 +21,7 @@ const NAV_LINKS = [
   { label: "Catalog", href: "/catalog" },
   { label: "Orders", href: "/orders" },
   { label: "Seller Studio", href: "/seller/products" },
-  { label: "Fulfillment", href: "/seller/orders" },
+  { label: "Analytics", href: "/seller/analytics" },
 ];
 
 export default function Navbar() {

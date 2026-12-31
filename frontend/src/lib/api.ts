@@ -279,3 +279,73 @@ export interface OrderRecord {
   items: OrderItemRecord[];
   shipments: ShipmentRecord[];
 }
+
+export interface AnalyticsOverview {
+  total_revenue_usd: number;
+  b2b_revenue_usd: number;
+  b2c_revenue_usd: number;
+  b2b_revenue_share_pct: number;
+  total_orders: number;
+  b2b_orders: number;
+  b2c_orders: number;
+  avg_order_value_usd: number;
+  total_units_sold: number;
+  total_freight_usd: number;
+  total_duty_usd: number;
+  active_markets_count: number;
+  customs_clearance_rate_pct: number;
+  period_days: number | null;
+}
+
+export interface RevenueTrendPoint {
+  period_date: string;
+  b2b_revenue_usd: number;
+  b2c_revenue_usd: number;
+  total_revenue_usd: number;
+  cumulative_revenue_usd: number;
+  order_count: number;
+}
+
+export interface CountryBreakdownItem {
+  country_code: string;
+  total_revenue_usd: number;
+  order_count: number;
+  total_units: number;
+  avg_freight_usd: number;
+  avg_duty_usd: number;
+  effective_landed_markup_pct: number;
+}
+
+export interface TopProductItem {
+  product_id: string;
+  sku: string;
+  name: string;
+  category: string;
+  hs_code: string;
+  units_sold: number;
+  revenue_usd: number;
+  stock_qty: number;
+  low_stock_alert: boolean;
+}
+
+export interface CustomsFunnelItem {
+  customs_status: string;
+  shipment_count: number;
+  share_pct: number;
+}
+
+export interface CarrierPerformanceItem {
+  carrier: string;
+  shipment_count: number;
+  total_weight_kg: number;
+  cleared_count: number;
+}
+
+export interface AnalyticsDashboard {
+  overview: AnalyticsOverview;
+  revenue_trend: RevenueTrendPoint[];
+  countries: CountryBreakdownItem[];
+  top_products: TopProductItem[];
+  customs_funnel: CustomsFunnelItem[];
+  carrier_performance: CarrierPerformanceItem[];
+}
