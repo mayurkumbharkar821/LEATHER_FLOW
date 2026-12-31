@@ -13,3 +13,4 @@ cloudinary
 python-multipart
 reportlab
 numpy
+slowapi

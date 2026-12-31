@@ -1,12 +1,13 @@
 from io import BytesIO
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy import desc, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.database import get_db
+from app.core.rate_limit import limiter
 from app.core.security import get_current_user, require_roles
 from app.models.order import Order, OrderItem
 from app.models.product import Product
@@ -95,7 +96,9 @@ def list_seller_incoming_orders(
 
 
 @router.get("/{order_id}/invoice.pdf")
+@limiter.limit("30/minute")
 def download_order_invoice_pdf(
+    request: Request,
     order_id: UUID,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),

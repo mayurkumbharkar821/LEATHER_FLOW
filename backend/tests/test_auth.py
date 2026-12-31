@@ -18,7 +18,11 @@ client = TestClient(app)
 def test_health_endpoint_connects_to_neon() -> None:
     response = client.get("/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "database": "connected"}
+    body = response.json()
+    assert body["status"] == "ok"
+    assert body["database"] == "connected"
+    assert body["version"] == "1.0.0"
+    assert isinstance(body["ml_model_loaded"], bool)
 
 
 def test_register_login_me_and_rbac_flow() -> None:

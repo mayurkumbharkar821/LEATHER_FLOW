@@ -32,9 +32,23 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "LeatherFlow — Cross-Border B2B & B2C Leather Goods Export",
+  title: "LeatherFlow — Cross-Border Leather Export Platform",
   description:
-    "Direct tannery-to-global trade platform for full-grain leather bags, jackets, wallets, and belts with tiered MOQ pricing, landed cost calculation, and customs readiness.",
+    "Direct tannery-to-global B2B and B2C leather goods export platform featuring tiered MOQ pricing, multi-currency landed cost calculation, customs documentation, and export analytics.",
+  openGraph: {
+    title: "LeatherFlow — Cross-Border Leather Export Platform",
+    description:
+      "Source full-grain leather bags, outerwear, wallets, and belts directly from verified tanneries with live bulk pricing, customs duties, and commercial invoice PDFs.",
+    type: "website",
+    siteName: "LeatherFlow",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "LeatherFlow — Cross-Border Leather Export Platform",
+    description:
+      "Direct tannery-to-global leather goods export with MOQ tier pricing, customs tracking, and multi-currency settlement.",
+  },
 };
 
 export const viewport: Viewport = {
