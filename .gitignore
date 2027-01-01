@@ -25,6 +25,8 @@ __pycache__/
 *.h5
 backend/ml/artifacts/*
 !backend/ml/artifacts/.gitkeep
+!backend/ml/artifacts/landed_cost_model.joblib
+!backend/ml/artifacts/model_metrics.json
 
 # Node / Next.js
 node_modules/
